@@ -547,12 +547,16 @@ function AppContent({
   }, [recoveryNotice]);
 
   const wsRef = useRef<WebSocket | null>(null);
+  const wsSeqRef = useRef<number>(0);
+  const wsKeepaliveRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const mpTransportRef = useRef<'WS' | 'HTTP'>('WS');
+  const httpPollTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const httpVersionRef = useRef<number>(-1);
   const multiplayerSessionRef = useRef<{
     roomCode: string;
     playerId: string;
     reconnectToken: string;
   } | null>(null);
-  const manualWsCloseRef = useRef<boolean>(false);
   const reconnectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const reconnectAttemptsRef = useRef<number>(0);
   const myPlayerIdRef = useRef<string>(myPlayerId);
@@ -577,7 +581,13 @@ function AppContent({
       soundFx.stopMatchBgm();
       clearVsLoadTimers();
       resumeBackgroundCardImagePreload();
-      manualWsCloseRef.current = true;
+      wsSeqRef.current += 1;
+      if (wsKeepaliveRef.current) {
+        clearInterval(wsKeepaliveRef.current);
+      }
+      if (httpPollTimerRef.current) {
+        clearTimeout(httpPollTimerRef.current);
+      }
       if (reconnectTimerRef.current) {
         clearTimeout(reconnectTimerRef.current);
       }
@@ -942,58 +952,366 @@ function AppContent({
     enterMatchWithPreload(testRoom, 'SOLO_TEST', 'player-human', false);
   };
 
-  const closeExistingMultiplayerSocket = (notifyServerLeave: boolean) => {
+  const stopMultiplayerTimers = () => {
+    if (wsKeepaliveRef.current) {
+      clearInterval(wsKeepaliveRef.current);
+      wsKeepaliveRef.current = null;
+    }
+    if (httpPollTimerRef.current) {
+      clearTimeout(httpPollTimerRef.current);
+      httpPollTimerRef.current = null;
+    }
     if (reconnectTimerRef.current) {
       clearTimeout(reconnectTimerRef.current);
       reconnectTimerRef.current = null;
     }
-    reconnectAttemptsRef.current = 0;
+  };
+
+  const applyIncomingRoomState = (state: RoomState) => {
+    setOnlineConnecting(false);
+    setIsReconnecting(false);
+
+    if (state.status === 'WAITING') {
+      setRoomState(state);
+      setWaitingRoomCode(state.roomCode);
+      const waitingPid = multiplayerSessionRef.current?.playerId || state.playerOrder[0];
+      if (waitingPid) {
+        myPlayerIdRef.current = waitingPid;
+        setMyPlayerId(waitingPid);
+      }
+      return;
+    }
+
+    setWaitingRoomCode(null);
+    const assignedPid =
+      multiplayerSessionRef.current?.playerId ||
+      myPlayerIdRef.current ||
+      Object.keys(state.players)[0];
+    const showToss = Boolean(state.coinToss && coinTossShownRoomIdRef.current !== state.roomId);
+
+    if (showToss) {
+      coinTossShownRoomIdRef.current = state.roomId;
+      enterMatchWithPreload(state, 'MULTIPLAYER', assignedPid, true);
+    } else if (vsLoadStateRef.current && vsLoadStateRef.current.roomState.roomId === state.roomId) {
+      setVsLoadState((prev) => (prev ? { ...prev, roomState: state, myPlayerId: assignedPid } : prev));
+    } else {
+      myPlayerIdRef.current = assignedPid;
+      setMyPlayerId(assignedPid);
+      setRoomState(state);
+      setGameMode('MULTIPLAYER');
+      setCurrentScreen('MATCH');
+    }
+  };
+
+  const handleRoomClosedByServer = (message: string) => {
+    wsSeqRef.current += 1;
+    stopMultiplayerTimers();
     if (wsRef.current) {
-      manualWsCloseRef.current = true;
-      if (notifyServerLeave && wsRef.current.readyState === WebSocket.OPEN) {
+      wsRef.current.close();
+      wsRef.current = null;
+    }
+    multiplayerSessionRef.current = null;
+    httpVersionRef.current = -1;
+    setOnlineConnecting(false);
+    setIsReconnecting(false);
+    setWaitingRoomCode(null);
+    setRoomState(null);
+    setGameMode('LOBBY');
+    setCurrentScreen('LOBBY');
+    setError(message);
+  };
+
+  const closeExistingMultiplayerSocket = (notifyServerLeave: boolean) => {
+    wsSeqRef.current += 1;
+    stopMultiplayerTimers();
+    reconnectAttemptsRef.current = 0;
+
+    const activeSession = multiplayerSessionRef.current;
+    const prevWs = wsRef.current;
+    wsRef.current = null;
+
+    if (prevWs) {
+      if (notifyServerLeave && prevWs.readyState === WebSocket.OPEN) {
         try {
-          wsRef.current.send(JSON.stringify({ type: 'LEAVE_ROOM' } satisfies SocketMessage));
+          prevWs.send(JSON.stringify({ type: 'LEAVE_ROOM' } satisfies SocketMessage));
         } catch {
           // ignore
         }
       }
-      wsRef.current.close();
-      wsRef.current = null;
+      try {
+        prevWs.close();
+      } catch {
+        // ignore
+      }
     }
+
+    if (notifyServerLeave && activeSession && (!prevWs || prevWs.readyState !== WebSocket.OPEN)) {
+      void fetch('/api/mp/leave', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        keepalive: true,
+        body: JSON.stringify({
+          roomCode: activeSession.roomCode,
+          playerId: activeSession.playerId,
+          reconnectToken: activeSession.reconnectToken,
+        }),
+      }).catch(() => {
+        // ignore
+      });
+    }
+
     if (notifyServerLeave) {
       multiplayerSessionRef.current = null;
+      httpVersionRef.current = -1;
+      mpTransportRef.current = 'WS';
+    }
+  };
+
+  const startHttpPollingLoop = (seq: number) => {
+    if (httpPollTimerRef.current) {
+      clearTimeout(httpPollTimerRef.current);
+      httpPollTimerRef.current = null;
+    }
+
+    const scheduleNext = (delayMs: number) => {
+      if (wsSeqRef.current !== seq || !multiplayerSessionRef.current) return;
+      httpPollTimerRef.current = setTimeout(runPoll, delayMs);
+    };
+
+    const runPoll = async () => {
+      if (wsSeqRef.current !== seq) return;
+      const session = multiplayerSessionRef.current;
+      if (!session) return;
+
+      try {
+        const res = await fetch('/api/mp/poll', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          cache: 'no-store',
+          body: JSON.stringify({
+            roomCode: session.roomCode,
+            playerId: session.playerId,
+            reconnectToken: session.reconnectToken,
+            version: httpVersionRef.current,
+          }),
+        });
+        if (wsSeqRef.current !== seq) return;
+
+        const contentType = res.headers.get('content-type') || '';
+        if (!contentType.includes('application/json')) {
+          throw new Error('INVALID_RESPONSE');
+        }
+        const data = await res.json();
+
+        if (data?.closed) {
+          handleRoomClosedByServer(data.message || 'ห้องแข่งขันนี้ปิดลงแล้ว');
+          return;
+        }
+        if (!res.ok) {
+          throw new Error(data?.message || 'POLL_FAILED');
+        }
+
+        reconnectAttemptsRef.current = 0;
+        setIsReconnecting(false);
+
+        if (typeof data.version === 'number') {
+          httpVersionRef.current = data.version;
+        }
+        if (!data.unchanged && data.state) {
+          applyIncomingRoomState(data.state);
+        }
+        scheduleNext(700);
+      } catch {
+        if (wsSeqRef.current !== seq) return;
+        reconnectAttemptsRef.current += 1;
+        if (reconnectAttemptsRef.current <= 8) {
+          setIsReconnecting(true);
+          scheduleNext(Math.min(3500, 800 * reconnectAttemptsRef.current));
+        } else {
+          handleRoomClosedByServer('การเชื่อมต่อห้องออนไลน์ขาดหาย กรุณาสร้างหรือเข้าห้องใหม่อีกครั้ง');
+        }
+      }
+    };
+
+    scheduleNext(650);
+  };
+
+  const fallbackToHttpMultiplayer = async (initialMessage: SocketMessage, seq: number) => {
+    if (wsSeqRef.current !== seq) return;
+
+    try {
+      const healthRes = await fetch('/api/health', {
+        credentials: 'same-origin',
+        cache: 'no-store',
+      });
+      const healthType = healthRes.headers.get('content-type') || '';
+      const healthOk = healthRes.ok && healthType.includes('application/json');
+      if (!healthOk) {
+        throw new Error('NO_BACKEND');
+      }
+      const healthJson = await healthRes.json();
+      if (healthJson?.status !== 'ok') {
+        throw new Error('NO_BACKEND');
+      }
+    } catch {
+      if (wsSeqRef.current !== seq) return;
+      multiplayerSessionRef.current = null;
+      setOnlineConnecting(false);
+      setIsReconnecting(false);
+      setWaitingRoomCode(null);
+      setError('ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ออนไลน์ได้ (โฮสต์เว็บนี้ไม่ได้เปิดเซิร์ฟเวอร์สำหรับโหมดออนไลน์)');
+      return;
+    }
+
+    if (wsSeqRef.current !== seq) return;
+    mpTransportRef.current = 'HTTP';
+    reconnectAttemptsRef.current = 0;
+
+    try {
+      if (initialMessage.type === 'CREATE_ROOM' || initialMessage.type === 'JOIN_ROOM') {
+        const endpoint = initialMessage.type === 'CREATE_ROOM' ? '/api/mp/create' : '/api/mp/join';
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify(initialMessage.payload),
+        });
+        if (wsSeqRef.current !== seq) return;
+
+        const data = await res.json();
+        if (!res.ok) {
+          setOnlineConnecting(false);
+          setIsReconnecting(false);
+          setError(data?.message || 'ไม่สามารถดำเนินการห้องออนไลน์ได้');
+          return;
+        }
+
+        multiplayerSessionRef.current = {
+          playerId: data.playerId,
+          roomCode: data.roomCode,
+          reconnectToken: data.reconnectToken,
+        };
+        myPlayerIdRef.current = data.playerId;
+        setMyPlayerId(data.playerId);
+        httpVersionRef.current = typeof data.version === 'number' ? data.version : 1;
+        applyIncomingRoomState(data.state);
+        startHttpPollingLoop(seq);
+        return;
+      }
+
+      if (initialMessage.type === 'REJOIN_ROOM') {
+        httpVersionRef.current = -1;
+        setIsReconnecting(true);
+        startHttpPollingLoop(seq);
+      }
+    } catch {
+      if (wsSeqRef.current !== seq) return;
+      multiplayerSessionRef.current = null;
+      setOnlineConnecting(false);
+      setIsReconnecting(false);
+      setWaitingRoomCode(null);
+      setError('ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ออนไลน์ได้ กรุณาลองใหม่อีกครั้ง');
     }
   };
 
   const openMultiplayerSocket = (initialMessage: SocketMessage) => {
-    if (reconnectTimerRef.current) {
-      clearTimeout(reconnectTimerRef.current);
-      reconnectTimerRef.current = null;
-    }
+    const seq = ++wsSeqRef.current;
+    stopMultiplayerTimers();
+    mpTransportRef.current = 'WS';
+
     if (wsRef.current) {
-      manualWsCloseRef.current = true;
-      wsRef.current.close();
+      const oldWs = wsRef.current;
       wsRef.current = null;
+      try {
+        oldWs.close();
+      } catch {
+        // ignore
+      }
     }
-    manualWsCloseRef.current = false;
 
     const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
     const host = window.location.host;
-    const ws = new WebSocket(`${protocol}//${host}/ws`);
+    let ws: WebSocket;
+    try {
+      ws = new WebSocket(`${protocol}//${host}/ws`);
+    } catch {
+      void fallbackToHttpMultiplayer(initialMessage, seq);
+      return;
+    }
+
     wsRef.current = ws;
+    let opened = false;
+    let sessionReady = Boolean(multiplayerSessionRef.current);
+    let fellBackToHttp = false;
+
+    const triggerFallback = () => {
+      if (fellBackToHttp || wsSeqRef.current !== seq) return;
+      fellBackToHttp = true;
+      if (wsRef.current === ws) {
+        wsRef.current = null;
+      }
+      if (wsKeepaliveRef.current) {
+        clearInterval(wsKeepaliveRef.current);
+        wsKeepaliveRef.current = null;
+      }
+      try {
+        if (ws.readyState === WebSocket.CONNECTING || ws.readyState === WebSocket.OPEN) {
+          ws.close();
+        }
+      } catch {
+        // ignore
+      }
+      void fallbackToHttpMultiplayer(initialMessage, seq);
+    };
+
+    const connectTimeout = setTimeout(() => {
+      if (!opened && wsSeqRef.current === seq) {
+        triggerFallback();
+      }
+    }, 3500);
 
     ws.onopen = () => {
-      if (wsRef.current !== ws) return;
+      clearTimeout(connectTimeout);
+      if (wsSeqRef.current !== seq || wsRef.current !== ws) {
+        try {
+          ws.close();
+        } catch {
+          // ignore
+        }
+        return;
+      }
+      opened = true;
       reconnectAttemptsRef.current = 0;
       ws.send(JSON.stringify(initialMessage));
+
+      if (wsKeepaliveRef.current) {
+        clearInterval(wsKeepaliveRef.current);
+      }
+      wsKeepaliveRef.current = setInterval(() => {
+        if (wsSeqRef.current !== seq || wsRef.current !== ws) return;
+        if (ws.readyState === WebSocket.OPEN) {
+          try {
+            ws.send(JSON.stringify({ type: 'PING' } satisfies SocketMessage));
+          } catch {
+            // ignore
+          }
+        }
+      }, 20000);
     };
 
     ws.onmessage = (event) => {
-      if (wsRef.current !== ws) return;
+      if (wsSeqRef.current !== seq || wsRef.current !== ws) return;
       try {
         const data: SocketMessage = JSON.parse(event.data);
 
+        if (data.type === 'PONG') {
+          return;
+        }
+
         if (data.type === 'SESSION_ASSIGNED') {
+          sessionReady = true;
           const { playerId, roomCode, reconnectToken } = data.payload;
           multiplayerSessionRef.current = { playerId, roomCode, reconnectToken };
           myPlayerIdRef.current = playerId;
@@ -1003,51 +1321,13 @@ function AppContent({
         }
 
         if (data.type === 'ROOM_STATE') {
-          const state = data.payload;
-          setOnlineConnecting(false);
-          setIsReconnecting(false);
-
-          if (state.status === 'WAITING') {
-            setRoomState(state);
-            setWaitingRoomCode(state.roomCode);
-            const waitingPid = multiplayerSessionRef.current?.playerId || state.playerOrder[0];
-            if (waitingPid) {
-              myPlayerIdRef.current = waitingPid;
-              setMyPlayerId(waitingPid);
-            }
-          } else {
-            setWaitingRoomCode(null);
-            const assignedPid =
-              multiplayerSessionRef.current?.playerId ||
-              myPlayerIdRef.current ||
-              Object.keys(state.players)[0];
-            const showToss = Boolean(state.coinToss && coinTossShownRoomIdRef.current !== state.roomId);
-
-            if (showToss) {
-              coinTossShownRoomIdRef.current = state.roomId;
-              enterMatchWithPreload(state, 'MULTIPLAYER', assignedPid, true);
-            } else if (vsLoadStateRef.current && vsLoadStateRef.current.roomState.roomId === state.roomId) {
-              setVsLoadState((prev) => (prev ? { ...prev, roomState: state, myPlayerId: assignedPid } : prev));
-            } else {
-              myPlayerIdRef.current = assignedPid;
-              setMyPlayerId(assignedPid);
-              setRoomState(state);
-              setGameMode('MULTIPLAYER');
-              setCurrentScreen('MATCH');
-            }
-          }
+          sessionReady = true;
+          applyIncomingRoomState(data.payload);
           return;
         }
 
         if (data.type === 'ROOM_CLOSED') {
-          multiplayerSessionRef.current = null;
-          setOnlineConnecting(false);
-          setIsReconnecting(false);
-          setWaitingRoomCode(null);
-          setRoomState(null);
-          setGameMode('LOBBY');
-          setCurrentScreen('LOBBY');
-          setError(data.payload.message);
+          handleRoomClosedByServer(data.payload.message);
           return;
         }
 
@@ -1061,31 +1341,40 @@ function AppContent({
     };
 
     ws.onerror = () => {
-      if (wsRef.current !== ws) return;
-      setOnlineConnecting(false);
-      if (!multiplayerSessionRef.current) {
-        setError('ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ออนไลน์ได้ กรุณาลองใหม่อีกครั้ง');
+      clearTimeout(connectTimeout);
+      if (wsSeqRef.current !== seq) return;
+      if (!opened || !sessionReady) {
+        triggerFallback();
       }
     };
 
     ws.onclose = () => {
+      clearTimeout(connectTimeout);
       if (wsRef.current === ws) {
         wsRef.current = null;
       }
-      if (manualWsCloseRef.current) {
-        manualWsCloseRef.current = false;
+      if (wsKeepaliveRef.current) {
+        clearInterval(wsKeepaliveRef.current);
+        wsKeepaliveRef.current = null;
+      }
+      if (wsSeqRef.current !== seq || fellBackToHttp) {
+        return;
+      }
+
+      if (!opened || !sessionReady) {
+        triggerFallback();
         return;
       }
 
       const session = multiplayerSessionRef.current;
-      if (session && reconnectAttemptsRef.current < 6) {
+      if (session && reconnectAttemptsRef.current < 3) {
         const attempt = reconnectAttemptsRef.current;
         reconnectAttemptsRef.current += 1;
         setIsReconnecting(true);
-        const delayMs = Math.min(4000, 700 * (attempt + 1));
+        const delayMs = 600 * (attempt + 1);
         reconnectTimerRef.current = setTimeout(() => {
           reconnectTimerRef.current = null;
-          if (!multiplayerSessionRef.current) return;
+          if (wsSeqRef.current !== seq || !multiplayerSessionRef.current) return;
           openMultiplayerSocket({
             type: 'REJOIN_ROOM',
             payload: {
@@ -1095,6 +1384,18 @@ function AppContent({
             },
           });
         }, delayMs);
+      } else if (session) {
+        void fallbackToHttpMultiplayer(
+          {
+            type: 'REJOIN_ROOM',
+            payload: {
+              roomCode: session.roomCode,
+              playerId: session.playerId,
+              reconnectToken: session.reconnectToken,
+            },
+          },
+          seq
+        );
       } else {
         multiplayerSessionRef.current = null;
         setOnlineConnecting(false);
@@ -1167,7 +1468,49 @@ function AppContent({
     setError(null);
   };
 
-  // Dispatch game action (Solo / Card Test / WebSocket)
+  const sendHttpMultiplayerPost = async (
+    endpoint: string,
+    body: Record<string, unknown>,
+    failureNotice?: string
+  ) => {
+    const session = multiplayerSessionRef.current;
+    if (!session) {
+      if (failureNotice) setRecoveryNotice(failureNotice);
+      return;
+    }
+    try {
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({
+          roomCode: session.roomCode,
+          playerId: session.playerId,
+          reconnectToken: session.reconnectToken,
+          ...body,
+        }),
+      });
+      const data = await res.json().catch(() => null);
+      if (data?.closed) {
+        handleRoomClosedByServer(data.message || 'ห้องแข่งขันนี้ปิดลงแล้ว');
+        return;
+      }
+      if (!res.ok) {
+        if (data?.message) setRecoveryNotice(data.message);
+        return;
+      }
+      if (typeof data?.version === 'number') {
+        httpVersionRef.current = data.version;
+      }
+      if (data?.state) {
+        applyIncomingRoomState(data.state);
+      }
+    } catch {
+      if (failureNotice) setRecoveryNotice(failureNotice);
+    }
+  };
+
+  // Dispatch game action (Solo / Card Test / WebSocket / HTTP Fallback)
   const handleGameAction = (action: GameAction) => {
     if (gameMode === 'SOLO_BOT' || gameMode === 'SOLO_TEST') {
       setRoomState((prev) => {
@@ -1181,12 +1524,18 @@ function AppContent({
         }
       });
     } else if (gameMode === 'MULTIPLAYER') {
-      if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+      if (mpTransportRef.current === 'WS' && wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
         const msg: SocketMessage = {
           type: 'PLAYER_ACTION',
           payload: { action },
         };
         wsRef.current.send(JSON.stringify(msg));
+      } else if (multiplayerSessionRef.current) {
+        void sendHttpMultiplayerPost(
+          '/api/mp/action',
+          { action },
+          'กำลังเชื่อมต่อเซิร์ฟเวอร์ใหม่ กรุณารอสักครู่แล้วลองอีกครั้ง'
+        );
       } else {
         setRecoveryNotice('กำลังเชื่อมต่อเซิร์ฟเวอร์ใหม่ กรุณารอสักครู่แล้วลองอีกครั้ง');
       }
@@ -1207,12 +1556,14 @@ function AppContent({
       );
       setRoomState({ ...roomState, logs: newLogs });
     } else if (gameMode === 'MULTIPLAYER') {
-      if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+      if (mpTransportRef.current === 'WS' && wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
         const msg: SocketMessage = {
           type: 'CHAT_MESSAGE',
           payload: { text },
         };
         wsRef.current.send(JSON.stringify(msg));
+      } else if (multiplayerSessionRef.current) {
+        void sendHttpMultiplayerPost('/api/mp/chat', { text });
       }
     }
   };
@@ -1474,8 +1825,14 @@ function AppContent({
               lastSoloConfig.botCustomDeck
             );
           } else if (gameMode === 'MULTIPLAYER') {
-            if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+            if (mpTransportRef.current === 'WS' && wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
               wsRef.current.send(JSON.stringify({ type: 'REQUEST_REMATCH' } satisfies SocketMessage));
+            } else if (multiplayerSessionRef.current) {
+              void sendHttpMultiplayerPost(
+                '/api/mp/rematch',
+                {},
+                'ไม่สามารถส่งคำขอ Rematch ได้ในขณะนี้'
+              );
             } else {
               setRecoveryNotice('ไม่สามารถส่งคำขอ Rematch ได้ในขณะนี้');
             }

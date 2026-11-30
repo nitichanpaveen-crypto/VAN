@@ -273,8 +273,11 @@ export const Lobby: React.FC<LobbyProps> = ({
   const fetchRooms = async (showSpinner = false) => {
     if (showSpinner) setRoomsLoading(true);
     try {
-      const res = await fetch('/api/rooms');
-      if (res.ok) {
+      const res = await fetch('/api/rooms', {
+        credentials: 'same-origin',
+        cache: 'no-store',
+      });
+      if (res.ok && (res.headers.get('content-type') || '').includes('application/json')) {
         const data = await res.json();
         setPublicRooms(data.rooms || []);
       }

@@ -761,7 +761,9 @@ export interface PlayerField {
     | { type: 'ROOM_CLOSED'; payload: { message: string } }
     | { type: 'ERROR'; payload: { message: string } }
     | { type: 'PLAYER_ACTION'; payload: { action: GameAction } }
-    | { type: 'CHAT_MESSAGE'; payload: { text: string } };
+    | { type: 'CHAT_MESSAGE'; payload: { text: string } }
+    | { type: 'PING'; payload?: Record<string, never> }
+    | { type: 'PONG'; payload?: Record<string, never> };
 
   export type GameAction = 
     | { type: 'MULLIGAN_SUBMIT'; cardIndicesToMulligan: number[] }
