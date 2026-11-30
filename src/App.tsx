@@ -4,6 +4,7 @@
  */
 
 import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { Analytics } from '@vercel/analytics/react';
 import { RoomState, GameAction, SocketMessage, BotDifficulty, PlaymatThemeId, CustomDeck } from './types/game';
 import { createInitialRoom, createTestModeRoom, applyGameAction, hasAnyIndividualSkillPrompt, logEvent } from './utils/gameLogic';
 import { getBotAction, isBotCallAction, recordBotMatchResult } from './utils/botAi';
@@ -1857,12 +1858,15 @@ export default function App() {
   });
 
   return (
-    <AppErrorBoundary
-      onResetMatch={() => handlersRef.current.onResetMatch()}
-      onAutoRecover={(detail) => handlersRef.current.onAutoRecover(detail)}
-      onSanitizeRecover={(detail) => handlersRef.current.onSanitizeRecover(detail)}
-    >
-      <AppContent handlersRef={handlersRef} />
-    </AppErrorBoundary>
+    <>
+      <AppErrorBoundary
+        onResetMatch={() => handlersRef.current.onResetMatch()}
+        onAutoRecover={(detail) => handlersRef.current.onAutoRecover(detail)}
+        onSanitizeRecover={(detail) => handlersRef.current.onSanitizeRecover(detail)}
+      >
+        <AppContent handlersRef={handlersRef} />
+      </AppErrorBoundary>
+      <Analytics />
+    </>
   );
 }
