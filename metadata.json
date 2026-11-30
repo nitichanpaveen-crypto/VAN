@@ -1,0 +1,8 @@
+{
+  "name": "Remix Remix Remix VAN",
+  "description": "Vanguard OverDress/Standard simulator with Agnes Tachyon research engine, Uma Musume deck builder, battle engine, and adaptive AI opponent.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

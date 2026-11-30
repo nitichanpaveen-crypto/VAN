@@ -1,0 +1,668 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", "Noto Sans Thai", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: #020617;
+    color: #f8fafc;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid #38bdf8;
+    outline-offset: 2px;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(100, 116, 139, 0.45) rgba(2, 6, 23, 0.4);
+  }
+}
+
+@keyframes trigger-aura-pulse {
+  0%, 100% {
+    opacity: 0.72;
+    transform: scale(0.98);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes trigger-rainbow-spin {
+  0% {
+    transform: rotate(0deg) scale(1.02);
+  }
+  100% {
+    transform: rotate(360deg) scale(1.02);
+  }
+}
+
+@keyframes trigger-reveal-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes card-deck-flip {
+  0% {
+    opacity: 1;
+    transform: rotateY(180deg) scale(0.94);
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  38% {
+    opacity: 1;
+    transform: rotateY(180deg) scale(0.98);
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  100% {
+    opacity: 1;
+    transform: rotateY(0deg) scale(1);
+  }
+}
+
+@keyframes card-deck-check-slow-flip {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, -24%, 0) rotateY(180deg) scale(0.9);
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  44% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotateY(180deg) scale(0.96);
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotateY(0deg) scale(1);
+  }
+}
+
+@keyframes card-check-back-half {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, -14%, 0) rotateY(0deg) scale(0.94);
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  44% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotateY(0deg) scale(1);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.75, 0.7);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotateY(90deg) scale(1.02);
+  }
+}
+
+@keyframes card-check-front-half {
+  0% {
+    opacity: 1;
+    transform: rotateY(-90deg) scale(1.02);
+  }
+  100% {
+    opacity: 1;
+    transform: rotateY(0deg) scale(1);
+  }
+}
+
+@keyframes rest-overlay-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  100% {
+    opacity: 0.95;
+    transform: scale(1);
+  }
+}
+
+/* Ride / Stride VFX circle: Blue magic circle expand + slight spin over 0.75s */
+@keyframes vfx-ride-circle-anim {
+  0% {
+    opacity: 0;
+    transform: scale(0.45) rotate(-32deg);
+  }
+  25% {
+    opacity: 1;
+    transform: scale(1.22) rotate(10deg);
+  }
+  75% {
+    opacity: 0.95;
+    transform: scale(1.38) rotate(32deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.56) rotate(48deg);
+  }
+}
+
+@keyframes attack-arrow-flow {
+  from {
+    stroke-dashoffset: 36;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes call-slot-lock {
+  0% {
+    opacity: 0;
+    transform: scale(1.16);
+  }
+  20% {
+    opacity: 1;
+    transform: scale(1.03);
+  }
+  82% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.99);
+  }
+}
+
+.animate-trigger-aura {
+  animation: trigger-aura-pulse 0.85s ease-in-out infinite;
+}
+
+.animate-trigger-rainbow {
+  animation: trigger-rainbow-spin 2.2s linear infinite;
+}
+
+.animate-trigger-progress {
+  transform-origin: left center;
+  animation: trigger-reveal-progress 1.5s linear forwards;
+}
+
+.animate-reveal-progress-750 {
+  transform-origin: left center;
+  animation: trigger-reveal-progress 0.75s linear forwards;
+}
+
+.animate-reveal-progress-1500 {
+  transform-origin: left center;
+  animation: trigger-reveal-progress 1.5s linear forwards;
+}
+
+.animate-card-deck-flip {
+  transform-style: preserve-3d;
+  animation: card-deck-flip 920ms both;
+  will-change: transform;
+}
+
+.animate-card-deck-check-slow-flip {
+  transform-style: preserve-3d;
+  animation: card-deck-check-slow-flip 1600ms both;
+  will-change: transform;
+}
+
+.animate-card-check-back-half {
+  animation: card-check-back-half 540ms forwards;
+  will-change: transform;
+}
+
+.animate-card-check-front-half {
+  animation: card-check-front-half 460ms cubic-bezier(0.18, 0.88, 0.32, 1) forwards;
+  will-change: transform;
+}
+
+/* Prevent CardView translateZ/contain layers inside a 3D flip face from bypassing backface-visibility */
+.flip-card-front .card-perf-frame {
+  transform: none !important;
+  will-change: auto !important;
+  contain: none !important;
+}
+
+.card-rest-transition {
+  transform-origin: center center;
+  transition:
+    transform 250ms cubic-bezier(0.37, 0, 0.2, 1),
+    opacity 250ms ease;
+}
+
+.card-pose-stand {
+  transform: none;
+}
+
+.card-pose-rest {
+  transform: rotate(90deg);
+}
+
+.animate-rest-overlay {
+  animation: rest-overlay-in 250ms ease-out forwards;
+}
+
+.vfx-ride-circle {
+  animation: vfx-ride-circle-anim 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.attack-arrow-dash {
+  stroke-dasharray: 12 6;
+  animation: attack-arrow-flow 0.65s linear infinite;
+}
+
+.animate-call-slot-lock {
+  animation: call-slot-lock 480ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Crisp 2.5D Per-Deck Split -> Interleave -> Clean Cut Shuffle (Card Backs Only, GPU transform/opacity) */
+.riffle-stage {
+  perspective: 760px;
+}
+
+.riffle-board {
+  transform: rotateX(14deg);
+  transform-style: preserve-3d;
+  animation: riffle-board-settle 1060ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes riffle-board-settle {
+  0% {
+    opacity: 0;
+    transform: rotateX(14deg) scale(0.96);
+  }
+  10% {
+    opacity: 1;
+    transform: rotateX(14deg) scale(1.03);
+  }
+  88% {
+    opacity: 1;
+    transform: rotateX(14deg) scale(1.03);
+  }
+  100% {
+    opacity: 0;
+    transform: rotateX(14deg) scale(1);
+  }
+}
+
+@keyframes riffle-half-left-anim {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotateZ(0deg);
+  }
+  18% {
+    opacity: 1;
+    transform: translate3d(-36%, 0, 0) rotateZ(-4deg);
+  }
+  50% {
+    opacity: 1;
+    transform: translate3d(-33%, 0, 0) rotateZ(-3deg);
+  }
+  60%,
+  100% {
+    opacity: 0;
+    transform: translate3d(-8%, 0, 0) rotateZ(0deg);
+  }
+}
+
+@keyframes riffle-half-right-anim {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotateZ(0deg);
+  }
+  18% {
+    opacity: 1;
+    transform: translate3d(36%, 0, 0) rotateZ(4deg);
+  }
+  50% {
+    opacity: 1;
+    transform: translate3d(33%, 0, 0) rotateZ(3deg);
+  }
+  60%,
+  100% {
+    opacity: 0;
+    transform: translate3d(8%, 0, 0) rotateZ(0deg);
+  }
+}
+
+@keyframes riffle-leaf-left-anim {
+  0% {
+    opacity: 0;
+    transform: translate3d(-36%, -2%, 0) rotateZ(-4deg);
+  }
+  18% {
+    opacity: 1;
+    transform: translate3d(-28%, -10%, 0) rotateZ(-3deg);
+  }
+  65% {
+    opacity: 1;
+    transform: translate3d(-8%, -12%, 0) rotateZ(-1deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotateZ(0deg);
+  }
+}
+
+@keyframes riffle-leaf-right-anim {
+  0% {
+    opacity: 0;
+    transform: translate3d(36%, -2%, 0) rotateZ(4deg);
+  }
+  18% {
+    opacity: 1;
+    transform: translate3d(28%, -10%, 0) rotateZ(3deg);
+  }
+  65% {
+    opacity: 1;
+    transform: translate3d(8%, -12%, 0) rotateZ(1deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotateZ(0deg);
+  }
+}
+
+@keyframes riffle-center-base-anim {
+  0%,
+  56% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0);
+  }
+  57% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  70% {
+    opacity: 1;
+    transform: translate3d(-16%, 2%, 0) rotateZ(-2deg);
+  }
+  84% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotateZ(0deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotateZ(0deg);
+  }
+}
+
+@keyframes riffle-center-cut-top-anim {
+  0%,
+  56% {
+    opacity: 0;
+    transform: translate3d(0, -2%, 0);
+  }
+  57% {
+    opacity: 1;
+    transform: translate3d(0, -2%, 0);
+  }
+  70% {
+    opacity: 1;
+    transform: translate3d(24%, -10%, 0) rotateZ(3.5deg);
+  }
+  84% {
+    opacity: 1;
+    transform: translate3d(0, -1%, 0) rotateZ(0deg) scale(1.03);
+  }
+  90%,
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotateZ(0deg) scale(1);
+  }
+}
+
+@keyframes riffle-impact-ring-anim {
+  0%,
+  81% {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  85% {
+    opacity: 0.75;
+    transform: scale(1.05);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.22);
+  }
+}
+
+.riffle-half-left {
+  animation: riffle-half-left-anim 1060ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+}
+
+.riffle-half-right {
+  animation: riffle-half-right-anim 1060ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+}
+
+.riffle-leaf-left {
+  opacity: 0;
+  animation: riffle-leaf-left-anim 280ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+}
+
+.riffle-leaf-right {
+  opacity: 0;
+  animation: riffle-leaf-right-anim 280ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+}
+
+.riffle-center-base {
+  opacity: 0;
+  animation: riffle-center-base-anim 1060ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+}
+
+.riffle-center-cut-top {
+  opacity: 0;
+  animation: riffle-center-cut-top-anim 1060ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+}
+
+.riffle-impact-ring {
+  opacity: 0;
+  animation: riffle-impact-ring-anim 1060ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
+/* Soft, delicate foil sheen (compositor-safe without blend-mode flicker) */
+.holo-card-foil {
+  background: linear-gradient(
+    118deg,
+    rgba(255, 255, 255, 0) 18%,
+    rgba(255, 110, 185, 0.06) 34%,
+    rgba(253, 224, 71, 0.05) 48%,
+    rgba(56, 189, 248, 0.07) 62%,
+    rgba(167, 139, 250, 0.06) 76%,
+    rgba(255, 255, 255, 0) 90%
+  );
+}
+
+.holo-3d-foil {
+  background: linear-gradient(
+    calc(var(--holo-angle, 125deg)),
+    rgba(255, 255, 255, 0) 14%,
+    rgba(244, 63, 94, 0.16) 28%,
+    rgba(250, 204, 21, 0.17) 42%,
+    rgba(52, 211, 153, 0.16) 56%,
+    rgba(56, 189, 248, 0.18) 70%,
+    rgba(192, 132, 252, 0.16) 84%,
+    rgba(255, 255, 255, 0) 96%
+  );
+  background-size: 200% 200%;
+  background-position: var(--mx, 50%) var(--my, 50%);
+  mix-blend-mode: screen;
+}
+
+.holo-3d-glare {
+  background: radial-gradient(
+    circle at var(--mx, 50%) var(--my, 42%),
+    rgba(255, 255, 255, 0.24) 0%,
+    rgba(255, 255, 255, 0.08) 32%,
+    rgba(255, 255, 255, 0) 68%
+  );
+  mix-blend-mode: overlay;
+}
+
+@keyframes rainbow-border-flow {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+/* Soft, luminous rainbow outer border frame for all cards (static gradient to avoid continuous per-card repaint flicker) */
+.rainbow-card-border {
+  position: relative;
+  background: linear-gradient(
+    125deg,
+    rgba(255, 118, 175, 0.85) 0%,
+    rgba(251, 191, 36, 0.85) 20%,
+    rgba(74, 222, 128, 0.8) 40%,
+    rgba(56, 189, 248, 0.88) 60%,
+    rgba(192, 132, 252, 0.86) 82%,
+    rgba(255, 118, 175, 0.85) 100%
+  );
+}
+
+/* Auto-sweeping diagonal holographic foil when Card Detail Modal sits open/idle */
+@keyframes holo-idle-sweep {
+  0% {
+    transform: translate3d(-135%, -20%, 0) rotate(24deg);
+    opacity: 0;
+  }
+  14% {
+    opacity: 0.72;
+  }
+  52% {
+    transform: translate3d(135%, 20%, 0) rotate(24deg);
+    opacity: 0.72;
+  }
+  62%,
+  100% {
+    transform: translate3d(135%, 20%, 0) rotate(24deg);
+    opacity: 0;
+  }
+}
+
+.holo-auto-sweep {
+  position: absolute;
+  inset: -45%;
+  width: 65%;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 130, 185, 0.16) 22%,
+    rgba(253, 224, 71, 0.22) 38%,
+    rgba(255, 255, 255, 0.34) 50%,
+    rgba(56, 189, 248, 0.22) 64%,
+    rgba(192, 132, 252, 0.16) 80%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  mix-blend-mode: screen;
+  animation: holo-idle-sweep 4.4s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.rainbow-card-name {
+  color: #f8fafc;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.92);
+}
+
+/* CSS containment for card containers */
+.card-perf-frame {
+  contain: layout style;
+}
+
+/* Smooth / Mobile Performance Optimization Mode */
+.perf-smooth .backdrop-blur-sm,
+.perf-smooth .backdrop-blur-md,
+.perf-smooth .backdrop-blur-lg,
+.perf-smooth .backdrop-blur-xl {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.perf-smooth .rainbow-card-border {
+  animation: none !important;
+  background-position: 25% 50%;
+}
+
+.perf-smooth .rainbow-card-name {
+  animation: none !important;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.85);
+}
+
+.perf-smooth .animate-pulse,
+.perf-smooth .animate-bounce,
+.perf-smooth .animate-trigger-aura,
+.perf-smooth .animate-trigger-rainbow {
+  animation: none !important;
+}
+
+.perf-smooth .holo-card-foil {
+  display: none !important;
+}
+
+.perf-smooth .shadow-2xl,
+.perf-smooth .shadow-xl,
+.perf-smooth .shadow-lg {
+  box-shadow: 0 4px 12px rgba(2, 6, 23, 0.55) !important;
+}
+
+/* Trigger aura animations remain active smoothly on compositor layer during reveal zoom */
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-trigger-aura,
+  .animate-trigger-rainbow,
+  .attack-arrow-dash,
+  .rainbow-card-border,
+  .rainbow-card-name,
+  .holo-auto-sweep,
+  .holo-card-foil {
+    animation: none;
+  }
+  .card-rest-transition {
+    transition-duration: 0.01s;
+  }
+  .animate-trigger-progress,
+  .animate-reveal-progress-750,
+  .animate-reveal-progress-1500,
+  .animate-card-deck-flip,
+  .animate-card-deck-check-slow-flip,
+  .animate-rest-overlay,
+  .vfx-ride-circle,
+  .animate-call-slot-lock,
+  .riffle-half-left,
+  .riffle-half-right,
+  .riffle-leaf-left,
+  .riffle-leaf-right,
+  .riffle-center-base,
+  .riffle-center-cut-top {
+    animation-duration: 0.01s;
+  }
+}

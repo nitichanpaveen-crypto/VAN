@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cardfight!! Vanguard overDress</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600;700&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Kanit', sans-serif;
+      background: linear-gradient(135deg, #0a0a0a 0%, #1a0505 50%, #0d0d0d 100%);
+      color: #f0f0f0;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .page {
+      display: none;
+      min-height: 100vh;
+      padding: 20px;
+      animation: fadeIn 0.45s ease;
+    }
+    .page.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ===== HEADER ===== */
+    .header { text-align: center; padding: 30px 20px 20px; }
+    .logo-title {
+      font-size: clamp(2rem, 6vw, 3.5rem);
+      font-weight: 700;
+      background: linear-gradient(90deg, #ff2a2a, #ffcc00, #ff2a2a);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: 2px;
+    }
+    .subtitle { font-size: 1.3rem; color: #ffcc00; margin-top: 5px; letter-spacing: 3px; }
+    .manual-badge {
+      display: inline-block;
+      background: #c00;
+      color: white;
+      padding: 4px 16px;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      margin-top: 12px;
+      font-weight: 600;
+    }
+
+    /* ===== RULES ===== */
+    .rules-container {
+      max-width: 1100px;
+      margin: 0 auto 40px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 20px;
+    }
+    .rule-card {
+      background: rgba(20,20,20,0.85);
+      border: 1px solid #333;
+      border-radius: 12px;
+      padding: 20px;
+      transition: 0.25s;
+    }
+    .rule-card:hover { transform: translateY(-4px); border-color: #ff2a2a; }
+    .rule-card h3 {
+      color: #ffcc00;
+      font-size: 1.25rem;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .rule-card h3 span {
+      background: #c00;
+      color: white;
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+    }
+    .rule-card ul { list-style: none; }
+    .rule-card li {
+      position: relative;
+      padding-left: 18px;
+      margin-bottom: 8px;
+      line-height: 1.5;
+      font-size: 0.95rem;
+      color: #ddd;
+    }
+    .rule-card li::before { content: "▸"; position: absolute; left: 0; color: #ff2a2a; }
+    .highlight { color: #ffcc00; font-weight: 600; }
+
+    /* ===== BUTTONS ===== */
+    .start-section {
+      text-align: center;
+      padding: 30px 20px 50px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 20px;
+    }
+    .btn-start, .btn-deck {
+      padding: 18px 50px;
+      font-size: 1.3rem;
+      font-weight: 700;
+      border-radius: 50px;
+      cursor: pointer;
+      letter-spacing: 2px;
+      transition: 0.3s;
+      font-family: 'Kanit', sans-serif;
+      border: none;
+    }
+    .btn-start {
+      background: linear-gradient(135deg, #c00, #ff2a2a);
+      color: white;
+      box-shadow: 0 0 25px rgba(255,42,42,0.5);
+    }
+    .btn-start:hover {
+      transform: scale(1.08);
+      box-shadow: 0 0 40px rgba(255,42,42,0.8);
+    }
+    .btn-deck {
+      background: linear-gradient(135deg, #1a3a5c, #2a6a9c);
+      color: white;
+      box-shadow: 0 0 25px rgba(42,106,156,0.5);
+    }
+    .btn-deck:hover {
+      transform: scale(1.08);
+      box-shadow: 0 0 40px rgba(42,106,156,0.8);
+    }
+
+    /* ===== MODE SELECT ===== */
+    .mode-container { max-width: 800px; margin: 80px auto; text-align: center; }
+    .mode-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 30px; }
+    .mode-btn {
+      width: 280px;
+      padding: 40px 20px;
+      border-radius: 16px;
+      border: 2px solid #444;
+      background: rgba(25,25,25,0.9);
+      cursor: pointer;
+      transition: 0.3s;
+      font-family: 'Kanit', sans-serif;
+    }
+    .mode-btn:hover {
+      transform: translateY(-8px);
+      border-color: #ff2a2a;
+      box-shadow: 0 15px 35px rgba(255,42,42,0.3);
+    }
+    .mode-btn.create:hover {
+      border-color: #00cc88;
+      box-shadow: 0 15px 35px rgba(0,204,136,0.3);
+    }
+    .mode-btn .icon { font-size: 3.5rem; margin-bottom: 15px; }
+    .mode-btn h3 { font-size: 1.5rem; margin-bottom: 8px; color: white; }
+    .mode-btn p { color: #aaa; font-size: 0.95rem; }
+    .back-btn {
+      margin-top: 50px;
+      background: transparent;
+      border: 1px solid #666;
+      color: #ccc;
+      padding: 10px 30px;
+      border-radius: 30px;
+      cursor: pointer;
+      font-family: 'Kanit', sans-serif;
+      font-size: 1rem;
+      transition: 0.25s;
+    }
+    .back-btn:hover { border-color: #ffcc00; color: #ffcc00; }
+
+    /* ===== DECK BUILDER ===== */
+    #page-deck { padding: 0; position: relative; background: #0d0d0d; }
+
+    .deck-status-bar {
+      position: sticky;
+      top: 0;
+      background: linear-gradient(90deg, #111, #1a1a1a, #111);
+      border-bottom: 2px solid #333;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 18px 30px;
+      z-index: 100;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.6);
+    }
+    .status-item {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #ccc;
+      white-space: nowrap;
+    }
+    .status-item .value { color: #ffcc00; font-weight: 700; }
+    .status-item.full .value { color: #00cc88; }
+    .status-item.nation .value { color: #ff6b9d; transition: color 0.3s; }
+    .status-item.nation .value.pink { color: #ff6b9d; }
+    .status-item.nation .value.gray { color: #aaaaaa; }
+    .status-item.nation .value.green { color: #4caf50; }
+    .status-item.nation .value.blue { color: #42a5f5; }
+    .status-item.nation .value.red { color: #ef5350; }
+    .status-item.nation .value.yellow { color: #ffca28; }
+    .status-item.nation .value.purple { color: #ab47bc; }
+    .status-item.nation .value.none { color: #888; }
+
+    /* ===== DECK CATEGORY TABS ===== */
+    .deck-category-nav {
+      background: #141414;
+      border-bottom: 1px solid #2a2a2a;
+      padding: 10px 15px 6px;
+      position: sticky;
+      top: 55px;
+      z-index: 90;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+    }
+
+    /* แถบโซนหลัก 3 อัน */
+    .zone-tabs {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .zone-tab {
+      background: #1a1a1a;
+      border: 2px solid #333;
+      color: #aaa;
+      padding: 8px 22px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      font-family: 'Kanit', sans-serif;
+    }
+    .zone-tab:hover {
+      border-color: #ff2a2a;
+      color: #fff;
+    }
+    .zone-tab.active {
+      background: linear-gradient(135deg, #c00, #ff2a2a);
+      color: white;
+      border-color: #ff4444;
+      box-shadow: 0 0 12px rgba(255,42,42,0.35);
+    }
+
+    /* แถบย่อย */
+    .sub-tabs {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      min-height: 38px;
+    }
+    .cat-tab {
+      background: #222;
+      border: 1px solid #444;
+      color: #bbb;
+      padding: 6px 14px;
+      border-radius: 18px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      font-family: 'Kanit', sans-serif;
+    }
+    .cat-tab:hover {
+      border-color: #ff6b9d;
+      color: #fff;
+      transform: translateY(-1px);
+    }
+    .cat-tab.active {
+      background: #ff6b9d;
+      color: #111;
+      border-color: #ff6b9d;
+      box-shadow: 0 0 10px rgba(255,107,157,0.4);
+    }
+
+    .deck-content {
+      padding: 25px 20px 100px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    .section-title {
+      font-size: 1.3rem;
+      color: #ffcc00;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    .empty-state {
+      text-align: center;
+      color: #777;
+      padding: 40px;
+      font-size: 1.1rem;
+      grid-column: 1 / -1;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 20px;
+      justify-items: center;
+    }
+
+    .card-thumb {
+      width: 180px;
+      background: #1a1a1a;
+      border: 2px solid #444;
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: 0.25s;
+      position: relative;
+    }
+    .card-thumb:hover {
+      border-color: #ff6b9d;
+      transform: translateY(-6px);
+      box-shadow: 0 12px 25px rgba(255,107,157,0.25);
+    }
+    .card-thumb img {
+      width: 100%;
+      height: 250px;
+      object-fit: cover;
+      display: block;
+      background: #222;
+    }
+    .card-thumb .card-name {
+      padding: 10px 8px;
+      font-size: 0.85rem;
+      text-align: center;
+      line-height: 1.3;
+      color: #eee;
+    }
+    .card-thumb .card-type-tag {
+      position: absolute;
+      bottom: 45px;
+      left: 6px;
+      background: rgba(0,0,0,0.75);
+      color: #ffcc00;
+      font-size: 0.7rem;
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid #555;
+    }
+    .card-thumb .qty-badge {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: #c00;
+      color: white;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 20px;
+      display: none;
+    }
+    .card-thumb .qty-badge.show { display: block; }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.85);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 20px;
+    }
+    .modal-overlay.show { display: flex; }
+
+    .modal-card {
+      background: #161616;
+      border: 2px solid #444;
+      border-radius: 16px;
+      max-width: 520px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      position: relative;
+      animation: fadeIn 0.3s ease;
+    }
+    .modal-close {
+      position: absolute;
+      top: 12px;
+      right: 16px;
+      background: none;
+      border: none;
+      color: #aaa;
+      font-size: 1.8rem;
+      cursor: pointer;
+      z-index: 10;
+    }
+    .modal-close:hover { color: #ff2a2a; }
+
+    .modal-img {
+      width: 100%;
+      max-height: 360px;
+      object-fit: contain;
+      background: #111;
+      border-radius: 14px 14px 0 0;
+    }
+    .modal-body { padding: 20px 22px 28px; }
+
+    .modal-name {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #ff6b9d;
+      margin-bottom: 6px;
+      line-height: 1.3;
+    }
+    .modal-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+      margin-bottom: 16px;
+      font-size: 0.95rem;
+      color: #bbb;
+    }
+    .modal-meta span { color: #ffcc00; }
+
+    .ability-box {
+      background: #1e1e1e;
+      border-left: 4px solid #ff6b9d;
+      padding: 12px 14px;
+      border-radius: 0 8px 8px 0;
+      margin-bottom: 12px;
+      font-size: 0.92rem;
+      line-height: 1.55;
+      color: #ddd;
+    }
+    .ability-box .tag {
+      display: inline-block;
+      background: #333;
+      color: #ffcc00;
+      font-size: 0.8rem;
+      padding: 2px 8px;
+      border-radius: 4px;
+      margin-right: 6px;
+      margin-bottom: 4px;
+    }
+
+    .qty-control {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid #333;
+    }
+    .qty-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 2px solid #555;
+      background: #222;
+      color: white;
+      font-size: 1.6rem;
+      cursor: pointer;
+      transition: 0.2s;
+      font-family: 'Kanit', sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .qty-btn:hover {
+      border-color: #ff6b9d;
+      background: #2a1a22;
+      color: #ff6b9d;
+    }
+    .qty-number {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #ffcc00;
+      min-width: 50px;
+      text-align: center;
+    }
+    .qty-limit-msg {
+      text-align: center;
+      color: #888;
+      font-size: 0.9rem;
+      margin-top: 10px;
+      height: 22px;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .qty-limit-msg.show { opacity: 1; }
+
+    .deck-back-btn {
+      position: fixed;
+      bottom: 25px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(20,20,20,0.9);
+      border: 1px solid #555;
+      color: #aaa;
+      padding: 10px 28px;
+      border-radius: 30px;
+      cursor: pointer;
+      font-family: 'Kanit', sans-serif;
+      font-size: 1rem;
+      transition: 0.25s;
+      z-index: 50;
+    }
+    .deck-back-btn:hover { border-color: #ffcc00; color: #ffcc00; }
+
+    .footer {
+      text-align: center;
+      padding: 20px;
+      color: #666;
+      font-size: 0.85rem;
+    }
+
+    @media (max-width: 600px) {
+      .btn-start, .btn-deck { padding: 16px 36px; font-size: 1.15rem; }
+      .card-thumb { width: 150px; }
+      .card-thumb img { height: 210px; }
+      .modal-card { max-width: 95%; }
+      .cat-tab { font-size: 0.8rem; padding: 6px 14px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- PAGE 1: HOME -->
+  <div id="page-home" class="page active">
+    <div class="header">
+      <div class="logo-title">CARDFIGHT!!</div>
+      <div class="subtitle">VANGUARD overDress</div>
+      <div class="manual-badge">Quick Manual · คู่มือฉบับย่อ</div>
+    </div>
+
+    <div class="rules-container">
+      <div class="rule-card">
+        <h3><span>1</span> แวนการ์ดคืออะไร?</h3>
+        <ul>
+          <li>เกมการ์ดต่อสู้แบบ 1 ต่อ 1 ที่ใช้ <span class="highlight">แวนการ์ด</span> เป็นตัวเอก</li>
+          <li>เป้าหมายคือทำให้คู่ต่อสู้ <span class="highlight">Damage 6 ใบ</span> ก่อน</li>
+          <li>ผู้เล่นจะสร้าง <span class="highlight">Vanguard Circle</span> และเรียก Unit ออกมาต่อสู้</li>
+        </ul>
+      </div>
+      <div class="rule-card">
+        <h3><span>2</span> การตั้งค่าเริ่มต้น</h3>
+        <ul>
+          <li>เด็คหลัก <span class="highlight">46 ใบ</span> (รวมทริกเกอร์ 16 ใบ) + ไรด์เด็ค <span class="highlight">4 ใบ</span></li>
+          <li>ไรด์เด็คประกอบด้วย Grade 0, 1, 2, 3 อย่างละ 1 ใบ</li>
+          <li>จั่วการ์ด 5 ใบเป็นมือเริ่มต้น และสามารถเปลี่ยนการ์ดบนมือได้ 1 ครั้ง (Mulligan)</li>
+          <li>ตัดสินว่าใครเล่นก่อน (เป่ายิ้งฉุบหรือสุ่ม)</li>
+        </ul>
+      </div>
+      <div class="rule-card">
+        <h3><span>3</span> ลำดับการเล่นใน 1 เทิร์น</h3>
+        <ul>
+          <li><span class="highlight">Stand Phase</span> → ยืนการ์ดทั้งหมดที่ Rest</li>
+          <li><span class="highlight">Draw Phase</span> → จั่วการ์ด 1 ใบ</li>
+          <li><span class="highlight">Ride Phase</span> → นำเกรดสูงกว่าขึ้นทับ Vanguard (จากมือหรือ Ride Deck)</li>
+          <li><span class="highlight">Main Phase</span> → คอลการ์ดยูนิต, ใช้สกิล, เล่นออเดอร์</li>
+          <li><span class="highlight">Battle Phase</span> → สั่งยูนิตโจมตี</li>
+          <li><span class="highlight">End Phase</span> → คืนค่าพลังชั่วคราวและจบเทิร์น</li>
+        </ul>
+      </div>
+      <div class="rule-card">
+        <h3><span>4</span> โซนสำคัญบนสนาม</h3>
+        <ul>
+          <li><span class="highlight">Vanguard Circle</span> → ตัวเอกของสนาม</li>
+          <li><span class="highlight">Rear-guard Circle</span> → ช่องยูนิตสนับสนุน (5 ช่อง)</li>
+          <li><span class="highlight">Damage Zone</span> → ความเสียหาย (ครบ 6 ใบ = แพ้)</li>
+          <li><span class="highlight">Order Zone</span> → สำหรับวางการ์ดประเภท Set Order / Regalis Piece</li>
+          <li><span class="highlight">Drop / Soul</span> → สุสาน / กองการ์ดใต้แวนการ์ด</li>
+        </ul>
+      </div>
+      <div class="rule-card">
+        <h3><span>5</span> การโจมตี (Battle)</h3>
+        <ul>
+          <li>Rest ยูนิตแถวหน้าเพื่อสั่งโจมตี</li>
+          <li>ยูนิตแถวหลังที่มีความสามารถ Boost สามารถ Rest เพื่อเพิ่ม Power ได้</li>
+          <li>เปรียบเทียบ <span class="highlight">Power</span> โจมตี vs ป้องกัน</li>
+          <li>ฝ่ายรับสามารถนำการ์ดจากมือมาวางช่อง Guardian เพื่อ Guard ได้</li>
+        </ul>
+      </div>
+      <div class="rule-card">
+        <h3><span>6</span> Drive Check & Trigger</h3>
+        <ul>
+          <li>เมื่อ Vanguard โจมตี → ทำการ <span class="highlight">Drive Check</span></li>
+          <li>เปิดเจอ Trigger Unit → ได้รับผลลัพธ์ (เพิ่มพลัง +10,000 และเอฟเฟกต์เฉพาะ)</li>
+          <li>ทริกเกอร์: Critical, Draw, Front, Heal, Over</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="start-section">
+      <button class="btn-start" onclick="goToPage('page-mode')">เริ่มเกม</button>
+      <button class="btn-deck" onclick="goToPage('page-deck')">จัดเด็ค</button>
+    </div>
+
+    <div class="footer">
+      Cardfight!! Vanguard overDress · Quick Manual<br>
+      อ้างอิงจากคู่มืออย่างเป็นทางการของ Bushiroad
+    </div>
+  </div>
+
+  <!-- PAGE 2: MODE -->
+  <div id="page-mode" class="page">
+    <div class="header">
+      <div class="logo-title" style="font-size:2.2rem;">เลือกโหมดการเล่น</div>
+      <div class="subtitle">Cardfight!! Vanguard</div>
+    </div>
+    <div class="mode-container">
+      <div class="mode-buttons">
+        <div class="mode-btn create" onclick="alert('ระบบสร้างห้อง กำลังพัฒนา...')">
+          <div class="icon">🏠</div>
+          <h3>สร้างห้อง</h3>
+          <p>สร้างห้องส่วนตัว<br>แล้วเชิญเพื่อนมาร่วมเล่น</p>
+        </div>
+        <div class="mode-btn" onclick="alert('โหมดสู้กับ AI กำลังพัฒนา...')">
+          <div class="icon">🤖</div>
+          <h3>สู้กับ AI</h3>
+          <p>ฝึกฝนฝีมือ<br>กับคอมพิวเตอร์</p>
+        </div>
+      </div>
+      <button class="back-btn" onclick="goToPage('page-home')">← กลับหน้าแรก</button>
+    </div>
+  </div>
+
+  <!-- PAGE 3: DECK BUILDER -->
+  <div id="page-deck" class="page">
+    <!-- กฎการใส่การ์ด / สถานะของเด็ค -->
+    <div class="deck-status-bar">
+      <div class="status-item" id="status-main">
+        เด็คหลัก <span class="value" id="count-main">0</span>/46
+      </div>
+      <div class="status-item" id="status-trigger">
+        ทริกเกอร์ <span class="value" id="count-trigger">0</span>/16
+      </div>
+      <div class="status-item" id="status-ride">
+        ไรด์ไลน์ <span class="value" id="count-ride">0</span>/4
+      </div>
+      <div class="status-item nation">
+        สี: <span class="value" id="nation-name">-ยังไม่มี</span>
+      </div>
+    </div>
+
+    <!-- เมนูแถบหมวดหมู่การ์ด (อยู่ด้านล่างกฎการใส่การ์ด) -->
+    <div class="deck-category-nav">
+      <!-- โซนหลัก 3 อัน -->
+      <div class="zone-tabs">
+        <button class="zone-tab active" id="zone-type" onclick="switchZone('type')">ประเภทการ์ด</button>
+        <button class="zone-tab" id="zone-nation" onclick="switchZone('nation')">เนชั่น</button>
+        <button class="zone-tab" id="zone-grade" onclick="switchZone('grade')">เกรด</button>
+      </div>
+
+      <!-- แถบย่อย (เปลี่ยนตามโซน) -->
+      <div class="sub-tabs" id="sub-tabs">
+        <!-- จะถูกสร้างด้วย JS -->
+      </div>
+    </div>
+
+    <div class="deck-content">
+      <div class="section-title" id="current-category-title">การ์ดทั้งหมด</div>
+      <div class="card-grid" id="card-grid">
+        <!-- การ์ดถูกสร้างด้วย JS -->
+      </div>
+    </div>
+
+    <button class="deck-back-btn" onclick="goToPage('page-home')">← กลับหน้าแรก</button>
+  </div>
+
+  <!-- MODAL ข้อมูลการ์ด -->
+  <div class="modal-overlay" id="card-modal">
+    <div class="modal-card">
+      <button class="modal-close" onclick="closeModal()">×</button>
+      <img class="modal-img" id="modal-img" src="" alt="card">
+      <div class="modal-body">
+        <div class="modal-name" id="modal-name"></div>
+        <div class="modal-meta">
+          <div>Type: <span id="modal-type"></span></div>
+          <div>Grade: <span id="modal-grade"></span></div>
+          <div>Power: <span id="modal-power"></span></div>
+          <div>Critical: <span id="modal-critical"></span></div>
+          <div>Nation: <span id="modal-nation"></span></div>
+          <div>Race: <span id="modal-race"></span></div>
+        </div>
+
+        <div class="ability-box" id="modal-ability"></div>
+
+        <!-- สำหรับการ์ดปกติ -->
+        <div class="qty-control" id="normal-qty-control">
+          <button class="qty-btn" onclick="changeQty('main', -1)">−</button>
+          <div class="qty-number" id="modal-qty-main">0</div>
+          <button class="qty-btn" onclick="changeQty('main', 1)">+</button>
+        </div>
+
+        <!-- สำหรับการ์ดที่ใส่ Ride Line ได้ -->
+        <div id="ride-qty-section" style="display:none;">
+          <div style="text-align:center; color:#ffcc00; margin:12px 0 6px; font-size:0.95rem;">Ride Line (เกรดนี้)</div>
+          <div class="qty-control">
+            <button class="qty-btn" onclick="changeQty('ride', -1)">−</button>
+            <div class="qty-number" id="modal-qty-ride">0</div>
+            <button class="qty-btn" onclick="changeQty('ride', 1)">+</button>
+          </div>
+          <div style="text-align:center; color:#aaa; margin:10px 0 4px; font-size:0.9rem;">เด็คหลัก</div>
+          <div class="qty-control">
+            <button class="qty-btn" onclick="changeQty('main', -1)">−</button>
+            <div class="qty-number" id="modal-qty-main2">0</div>
+            <button class="qty-btn" onclick="changeQty('main', 1)">+</button>
+          </div>
+        </div>
+
+        <div class="qty-limit-msg" id="limit-msg">ใส่ได้สูงสุด 4 ใบต่อเด็ค</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ===== ข้อมูลการ์ด (แก้ไข Error และคำผิดทั้งหมดแล้ว) =====
+    const cardDatabase = [
+      {
+        id: "agnes-tachyon",
+        name: "สาวม้าเร็วเหนือแสง แอคเนส ทาคิออน",
+        grade: 3,
+        type: "NORMAL UNIT",
+        power: 13000,
+        critical: 1,
+        shield: "ไม่มี",
+        nation: "ชมพู",
+        nationFull: "Lyrical Monasterio",
+        race: "สาวม้า",
+        illust: "ไม่มี",
+        image: "ความเร็วแสง.png",
+        ability: `
+          <div><span class="tag">ACT [V]</span> 1/Turn : COST[CB(1)] ค้นหาการ์ดงานวิจัยไม่เกิน 1 ใบจากกองขึ้นมือ, สับกองการ์ด, เล่นเซ็ทออเดอร์จากมือไม่เกิน 1 ใบ</div>
+          <div style="margin-top:10px;"><span class="tag">AUTO</span> เมื่อยูนิทนี้โจมตี COST[SB(1)] ถ้ามีการ์ดในออเดอร์โซน 3 ใบหรือมากกว่า, [Critical]+1, ถ้ามีการ์ดในออเดอร์โซน 4 ใบหรือมากกว่า, +1 ไดรฟ์</div>
+        `,
+        isRideLine: true // แก้ไขจาก ture เป็น true
+      },
+      {
+        id: "dressup-agnes",
+        name: "อณุภาคเร็วเหนือแสง [Σ Experiment] แอคเนส ทาคิออน",
+        grade: 3,
+        type: "NORMAL UNIT",
+        power: 13000,
+        critical: 1,
+        shield: "ไม่มี",
+        nation: "ชมพู",
+        nationFull: "Lyrical Monasterio",
+        race: "สาวม้า",
+        illust: "ไม่มี",
+        image: "เดรสอัปแอคเนส.png",
+        ability: `
+          <div><span class="tag">AUTO</span> เมื่อยูนิตนี้ลงสนามด้วยการไรด์ทับ “สาวม้าเร็วเหนือแสง แอคเนส ทาคิออน”, นำการ์ดงานวิจัยหรือสนามที่ไม่มี "RegalisPiece" ไม่เกิน 1 ใบ จากกองการ์ดหรือช่องดรอปนำการ์ดนั้นเข้าออเดอร์โซน, ถ้าค้นจากกองสับกองการ์ด คุณ, สั่งใช้งานการเพอร์โซนาไรด์</div>
+          <div style="margin-top:10px;"><span class="tag">AUTO [V]</span> เมื่อยูนิตโจมตี, COST[ไบนด์ “สาวม้าเร็วเหนือแสง แอคเนส ทาคิออน” จากในโซลคุณ 1 ใบ], ถ้ามีการ์ดในออเดอร์โซน 4 ใบหรือมากกว่า, ไดร์ฟ+1, ถ้ามีการ์ดในออเดอร์โซน 5 หรือมากกว่า, เลือกยูนิต&lt;สาวม้า&gt; 1 ใบ ถ้ามี 6 ใบหรือมากกว่า, เลือกยูนิต&lt;สาวม้า&gt;เพิ่มอีก 1 ใบ, ยูนิตที่เลือกทั้งหมด [Critical]+1</div>
+        `,
+        isRideLine: false
+      },
+      {
+        id: "uma-pretty-derby",
+        name: "Uma Musume Pretty Derby",
+        grade: 0,
+        type: "NORMAL UNIT",
+        power: 6000,
+        critical: 1,
+        shield: 5000,
+        nation: "ชมพู",
+        nationFull: "Lyrical Monasterio",
+        race: "สาวม้า",
+        illust: "ไม่มี",
+        image: "Uma.png",
+        ability: `<div><span class="tag">AUTO</span> เมื่อถูกไรด์ทับถ้าเริ่มหลัง, จั่วการ์ด 1 ใบ</div>`,
+        isRideLine: true
+      },
+      {
+        id: "tachyon-newface",
+        name: "สาวม้าหน้าใหม่ ทาคิออน",
+        grade: 1,
+        type: "NORMAL UNIT",
+        power: 8000,
+        critical: 1,
+        shield: 5000,
+        nation: "ชมพู",
+        nationFull: "Lyrical Monasterio",
+        race: "สาวม้า",
+        illust: "ไม่มี",
+        image: "ทาคิออน.png",
+        ability: `<div><span class="tag">AUTO</span> เมื่อคุณไรด์ทับ "uma musume pretty derby", จั่วการ์ด 1 ใบ, ติดตั้งเครสต์ uma musume pretty derby</div>`,
+        isRideLine: true
+      },
+      {
+        id: "tachyon-researcher",
+        name: "สาวม้านักวิจัย ทาคิออน",
+        grade: 2,
+        type: "NORMAL UNIT",
+        power: 10000,
+        critical: 1,
+        shield: 5000,
+        nation: "ชมพู",
+        nationFull: "Lyrical Monasterio",
+        race: "สาวม้า",
+        illust: "ไม่มี",
+        image: "นักวิจัย.png",
+        ability: `<div><span class="tag">AUTO</span> เมื่อถูกไรด์ทับ COST[CB(1)] ดูการ์ด 5 ใบบนสุดของกอง, นำการ์ดที่มี "ทาคิออน" ในชื่อการ์ดไม่เกิน 1 ใบขึ้นมือ, ถ้าไม่ได้นำขึ้นมือ, CC(1)</div>`,
+        isRideLine: true
+      },
+      {
+        id: "tachyon-crit-trigger",
+        name: "สาวม้าความหวังแห่งชัยชนะ ทาคิออน (Critical)",
+        grade: 0,
+        type: "TRIGGER UNIT",
+        power: 5000,
+        critical: 1,
+        shield: 10000,
+        nation: "ชมพู",
+        nationFull: "Lyrical Monasterio",
+        race: "สาวม้า",
+        illust: "ไม่มี",
+        image: "trigger_crit.png",
+        ability: `<div><span class="tag">TRIGGER</span> [Critical Trigger] +10000 Power, [Critical]+1</div>`,
+        isRideLine: false
+      },
+      {
+        id: "crest-uma",
+        name: "เครสต์ [Uma Musume Pretty Derby]",
+        grade: "ไม่มี",
+        type: "CREST",
+        power: 0,
+        critical: 0,
+        shield: "ไม่มี",
+        nation: "ชมพู",
+        nationFull: "Lyrical Monasterio",
+        race: "เครสต์",
+        illust: "ไม่มี",
+        image: "เครสต์.png",
+        ability: `<div><span class="tag">CONT</span> ในเทิร์นของคุณ ต่อจำนวนการ์ดในออเดอร์โซนคุณ 2 ใบ ยูนิทแถวหน้าทั้งหมดของคุณ [Power]+5000<br>
+<span class="tag">CONT</span> คุณสามารถไรด์ได้แค่การ์ดที่มี &lt;สาวม้า&gt; อยู่ในชื่อการ์ดเท่านั้น<br>
+<span class="tag">AUTO</span> เมื่อติดตั้งการ์ดนี้หรือเมื่อคุณทำการไรด์เป็นการ์ดที่เกรดสูงกว่าหรือเท่ากับแวนการ์ดคุณ, นำเซ็ทออเดอร์สนามจากกองการ์ด, มือ หรือดรอปคุณเข้าออเดอร์โซน, สับกองการ์ด<br>
+<span class="tag">AUTO</span> เมื่อดาเมจเช็คพบออเดอร์สนาม นำการ์ดนั้นลงช่องดรอป แล้วนำการ์ดใบบนสุดจากกองการ์ดเข้าดาเมจโซน</div>`,
+        isRideLine: false
+      },
+      {
+        id: "order-research-plan",
+        name: "แผนการวิจัยทฤษฎีความเร็วแสง",
+        grade: 1,
+        type: "NORMAL ORDER",
+        power: 0,
+        critical: 0,
+        shield: "ไม่มี",
+        nation: "ชมพู",
+        nationFull: "Lyrical Monasterio",
+        race: "งานวิจัย",
+        illust: "ไม่มี",
+        image: "order_research.png",
+        ability: `<div><span class="tag">COST</span> [CB(1)] ดูการ์ด 5 ใบบนสุดของกองการ์ดคุณ เลือกการ์ด &lt;สาวม้า&gt; ไม่เกิน 1 ใบนำขึ้นมือ จากนั้นนำการ์ดที่เหลือสับเข้ากองการ์ด</div>`,
+        isRideLine: false
+      },
+      {
+        id: "gunit-heoswarog",
+        name: "มังกรรุ่งอรุณเบิกสุริยา เฮออสวาร็อก",
+        grade: 4,
+        type: "G UNIT",
+        power: "15000+", // แก้ไขจาก 15000+ เป็น String เพื่อแก้ SyntaxError
+        critical: 1,
+        shield: "ไม่มี",
+        nation: "เทา",
+        nationFull: "Brandt Gate",
+        race: "ไซเบอร์ ดราก้อน",
+        illust: "module",
+        image: "เฮออสวาร็อก.jpg",
+        ability: `<div><span class="tag">Stride</span> - สไตรด์สเต็ป - COST[เลือกทิ้งการ์ดที่มีเกรดรวมกันตั้งแต่ 3 ขึ้นไปจากบนมือ] สไตรด์การ์ดใบนี้ลงบน VC จากสภาพคว่ำ<br>
+<span class="tag">CONT</span> การ์ดใบนี้ถือว่ามี "ไซเบอร์" ในชื่อการ์ด<br>
+<span class="tag">AUTO [VC] 1/Turn</span> : เมื่อยูนิทนี้โจมตี COST[CB(1), ไบนด์การ์ดจากดรอปโซนคุณ 2 ใบ และหงายการ์ดใน G โซน 1 ใบ] เปิดดูการ์ด 5 ใบบนสุดของกอง คอลนอร์มอลยูนิตที่มี "ไซเบอร์" ในชื่อการ์ด 1 ใบลงช่อง RC [Power]+5000 สับกองการ์ด</div>`,
+        isRideLine: false
+      },
+      {
+        id: "gunit-cyber-end",
+        name: "ภัยพิบัติแห่งจุดจบ ไซเบอร์ เอนด์ ดราก้อน",
+        grade: 4,
+        type: "G UNIT",
+        power: "15000+", // แก้ไขจาก 15000+ เป็น String เพื่อแก้ SyntaxError
+        critical: 1,
+        shield: "ไม่มี",
+        nation: "เทา",
+        nationFull: "Brandt Gate",
+        race: "ไซเบอร์ ดราก้อน",
+        illust: "ไม่มี",
+        image: "ภัยพิบัติแห่งจุดจบ.jpeg",
+        ability: `<div><span class="tag">Stride</span> - สไตรด์สเต็ป - COST[ทิ้งการ์ดที่มี "ไซเบอร์ เอนด์ ดราก้อน" ในชื่อการ์ด 1 ใบจากบนมือ] สไตรด์การ์ดใบนี้ลงบน VC จากสภาพคว่ำ<br>
+<span class="tag">AUTO [VC] GB6</span> : เมื่อลงสนาม COST[CB(3), ทิ้งการ์ดที่มี "ไซเบอร์ เอนด์ ดราก้อน" 1 ใบ] ค้นหาออเดอร์ "ทลายขีดจำกัด" 1 ใบขึ้นมือ แล้วสับกองการ์ด</div>`,
+        isRideLine: false
+      }
+    ];
+
+    // ===== สถานะเด็ค & การกรอง =====
+    let currentZone = 'type';      // type | nation | grade
+    let currentFilter = 'ALL';     // ค่าที่เลือกอยู่
+
+    let deck = {
+      main: 0,
+      trigger: 0,
+      ride: 0,
+      nation: null,
+      cards: {}
+    };
+
+    let currentCardId = null;
+
+    // ตัวเลือกของแต่ละโซน
+    const zoneOptions = {
+      type: [
+        { value: 'ALL', label: 'ทั้งหมด' },
+        { value: 'NORMAL UNIT', label: 'NORMAL UNIT' },
+        { value: 'TRIGGER UNIT', label: 'Trigger UNIT' },
+        { value: 'RIDELINE', label: 'RIDELINE' },
+        { value: 'CREST', label: 'CREST' },
+        { value: 'NORMAL ORDER', label: 'NORMAL ORDER' },
+        { value: 'G UNIT', label: 'G UNIT' }
+      ],
+      nation: [
+        { value: 'ALL', label: 'ทั้งหมด' },
+        { value: 'Lyrical Monasterio', label: 'Lyrical Monasterio' },
+        { value: 'Brandt Gate', label: 'Brandt Gate' }
+        // เพิ่มเนชั่นอื่นได้ที่นี่
+      ],
+      grade: [
+        { value: 'ALL', label: 'ทั้งหมด' },
+        { value: '0', label: 'Grade 0' },
+        { value: '1', label: 'Grade 1' },
+        { value: '2', label: 'Grade 2' },
+        { value: '3', label: 'Grade 3' },
+        { value: '4', label: 'Grade 4' }
+      ]
+    };
+
+    // สลับโซนหลัก
+    function switchZone(zone) {
+      currentZone = zone;
+      currentFilter = 'ALL';
+
+      // อัปเดตปุ่มโซน
+      document.querySelectorAll('.zone-tab').forEach(btn => btn.classList.remove('active'));
+      document.getElementById('zone-' + zone).classList.add('active');
+
+      // สร้างปุ่มย่อย
+      renderSubTabs();
+      renderCardGrid();
+    }
+
+    // สร้างปุ่มย่อยตามโซน
+    function renderSubTabs() {
+      const container = document.getElementById('sub-tabs');
+      container.innerHTML = '';
+
+      zoneOptions[currentZone].forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'cat-tab' + (opt.value === currentFilter ? ' active' : '');
+        btn.textContent = opt.label;
+        btn.onclick = () => filterCategory(opt.value);
+        container.appendChild(btn);
+      });
+    }
+
+    // เลือกตัวกรองย่อย
+    function filterCategory(value) {
+      currentFilter = value;
+
+      // อัปเดตปุ่มย่อย
+      document.querySelectorAll('#sub-tabs .cat-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.textContent === zoneOptions[currentZone].find(o => o.value === value)?.label);
+      });
+
+      // อัปเดตหัวข้อ
+      let title = 'การ์ดทั้งหมด';
+      if (value !== 'ALL') {
+        if (currentZone === 'type') title = `ประเภท: ${value}`;
+        else if (currentZone === 'nation') title = `เนชั่น: ${value}`;
+        else if (currentZone === 'grade') title = `เกรด: ${value}`;
+      }
+      document.getElementById('current-category-title').textContent = title;
+
+      renderCardGrid();
+    }
+
+    function renderCardGrid() {
+      const grid = document.getElementById('card-grid');
+      grid.innerHTML = '';
+
+      const filteredCards = cardDatabase.filter(card => {
+        if (currentFilter === 'ALL') return true;
+
+        // ===== กรองตามประเภท =====
+        if (currentZone === 'type') {
+          if (currentFilter === 'RIDELINE') return card.isRideLine === true;
+          if (currentFilter === 'TRIGGER UNIT') return card.type === 'TRIGGER UNIT';
+          return card.type === currentFilter;
+        }
+
+        // ===== กรองตามเนชั่น =====
+        if (currentZone === 'nation') {
+          return card.nationFull === currentFilter;
+        }
+
+        // ===== กรองตามเกรด =====
+        if (currentZone === 'grade') {
+          // รองรับทั้งตัวเลขและ string
+          return String(card.grade) === String(currentFilter);
+        }
+
+        return true;
+      });
+
+      if (filteredCards.length === 0) {
+        grid.innerHTML = '<div class="empty-state">ไม่มีการ์ดในหมวดหมู่นี้</div>';
+        return;
+      }
+
+      filteredCards.forEach(card => {
+        const entry = deck.cards[card.id] || { ride: 0, main: 0 };
+        const totalQty = (entry.ride || 0) + (entry.main || 0);
+        const thumb = document.createElement('div');
+        thumb.className = 'card-thumb';
+        thumb.onclick = () => openModal(card.id);
+        thumb.innerHTML = `
+          <img src="${card.image}" alt="${card.name}" onerror="this.src=''; this.style.background='#222';">
+          <div class="card-type-tag">${card.isRideLine ? 'RIDELINE' : card.type}</div>
+          <div class="card-name">${card.name}</div>
+          <div class="qty-badge ${totalQty > 0 ? 'show' : ''}">${totalQty}</div>
+        `;
+        grid.appendChild(thumb);
+      });
+    }
+
+    // ช่วยนับจำนวนรวมของชื่อการ์ด
+    function getCardTotal(cardId) {
+      const e = deck.cards[cardId] || { ride: 0, main: 0 };
+      return (e.ride || 0) + (e.main || 0);
+    }
+
+    // หาว่าเกรดนี้มีใครอยู่ใน Ride Line แล้วหรือยัง
+    function getRideCardOfGrade(grade) {
+      for (const [id, entry] of Object.entries(deck.cards)) {
+        if (entry.ride > 0) {
+          const c = cardDatabase.find(x => x.id === id);
+          if (c && String(c.grade) === String(grade)) return c;
+        }
+      }
+      return null;
+    }
+
+    function openModal(cardId) {
+      const card = cardDatabase.find(c => c.id === cardId);
+      if (!card) return;
+
+      currentCardId = cardId;
+      document.getElementById('modal-img').src = card.image;
+      document.getElementById('modal-name').textContent = card.name;
+      document.getElementById('modal-type').textContent = card.type;
+      document.getElementById('modal-grade').textContent = card.grade;
+      document.getElementById('modal-power').textContent = typeof card.power === 'number' ? card.power.toLocaleString() : card.power;
+      document.getElementById('modal-critical').textContent = card.critical;
+      document.getElementById('modal-nation').textContent = card.nation + " (" + card.nationFull + ")";
+      document.getElementById('modal-race').textContent = card.race;
+      document.getElementById('modal-ability').innerHTML = card.ability;
+
+      const entry = deck.cards[cardId] || { ride: 0, main: 0 };
+
+      // แสดง/ซ่อนส่วน Ride Line
+      const isRideEligible = card.isRideLine === true && (card.grade === 0 || card.grade === 1 || card.grade === 2 || card.grade === 3);
+
+      if (isRideEligible) {
+        document.getElementById('normal-qty-control').style.display = 'none';
+        document.getElementById('ride-qty-section').style.display = 'block';
+        document.getElementById('modal-qty-ride').textContent = entry.ride || 0;
+        document.getElementById('modal-qty-main2').textContent = entry.main || 0;
+      } else {
+        document.getElementById('normal-qty-control').style.display = 'flex';
+        document.getElementById('ride-qty-section').style.display = 'none';
+        document.getElementById('modal-qty-main').textContent = entry.main || 0;
+      }
+
+      const limitMsg = document.getElementById('limit-msg');
+      limitMsg.classList.remove('show');
+      limitMsg.textContent = 'ใส่ได้สูงสุด 4 ใบต่อเด็ค';
+
+      document.getElementById('card-modal').classList.add('show');
+    }
+
+    function closeModal() {
+      document.getElementById('card-modal').classList.remove('show');
+      currentCardId = null;
+    }
+
+    // type = 'ride' หรือ 'main'
+    function changeQty(type, delta) {
+      if (!currentCardId) return;
+      const card = cardDatabase.find(c => c.id === currentCardId);
+      if (!card) return;
+
+      if (!deck.cards[currentCardId]) {
+        deck.cards[currentCardId] = { ride: 0, main: 0 };
+      }
+      const entry = deck.cards[currentCardId];
+
+      const currentVal = entry[type] || 0;
+      const newVal = currentVal + delta;
+
+      if (newVal < 0) return;
+
+      const msg = document.getElementById('limit-msg');
+
+      // ===== กฎสี / เนชั่น =====
+      if (delta > 0 && deck.nation && card.nation && card.nation !== "ไม่มี" && card.nation !== deck.nation) {
+        msg.textContent = `สีไม่ตรงกัน! เด็คตอนนี้เป็นสี${deck.nation} (ใส่สีอื่นไม่ได้)`;
+        msg.classList.add('show');
+        return;
+      }
+
+      // ===== กฎ Ride Line =====
+      if (type === 'ride') {
+        if (newVal > 1) {
+          msg.textContent = 'Ride Line ใส่ได้แค่ 1 ใบต่อเกรด';
+          msg.classList.add('show');
+          return;
+        }
+        // ถ้าจะเพิ่ม และเกรดนี้มีคนอื่นอยู่แล้ว
+        if (delta > 0) {
+          const occupied = getRideCardOfGrade(card.grade);
+          if (occupied && occupied.id !== card.id) {
+            msg.textContent = `คุณได้ใส่ Ride Line เกรด ${card.grade} ไปแล้ว (${occupied.name})`;
+            msg.classList.add('show');
+            return;
+          }
+        }
+      }
+
+      // ===== จำกัดชื่อการ์ดรวมไม่เกิน 4 ใบ =====
+      const otherType = type === 'ride' ? 'main' : 'ride';
+      const totalAfter = newVal + (entry[otherType] || 0);
+      if (totalAfter > 4) {
+        msg.textContent = 'ใส่ได้สูงสุด 4 ใบต่อชื่อการ์ด (Ride + เด็คหลัก รวมกัน)';
+        msg.classList.add('show');
+        return;
+      }
+
+      // ===== จำกัดจำนวนเด็คหลัก 46 ใบ (Trigger รวมอยู่ด้วย) =====
+      if (type === 'main' && delta > 0 && card.type !== 'G UNIT') {
+        if (deck.main + 1 > 46) {
+          msg.textContent = 'เด็คหลักเต็มแล้ว (46/46)';
+          msg.classList.add('show');
+          return;
+        }
+      }
+
+      // ===== จำกัด Trigger 16 ใบ =====
+      if (type === 'main' && delta > 0 && card.type === 'TRIGGER UNIT') {
+        if (deck.trigger + 1 > 16) {
+          msg.textContent = 'ทริกเกอร์เต็มแล้ว (16/16)';
+          msg.classList.add('show');
+          return;
+        }
+      }
+
+      // ===== จำกัด Ride Line 4 ใบ =====
+      if (type === 'ride' && delta > 0 && deck.ride + 1 > 4) {
+        msg.textContent = 'Ride Line เต็มแล้ว (4/4)';
+        msg.classList.add('show');
+        return;
+      }
+
+      msg.classList.remove('show');
+
+      // อัปเดตค่า
+      const diff = newVal - currentVal;
+      entry[type] = newVal;
+
+      // ===== อัปเดตตัวนับสถานะ =====
+      if (type === 'ride') {
+        deck.ride += diff;
+      }
+
+      if (type === 'main') {
+        // เด็คหลัก (ยกเว้น G UNIT)
+        if (card.type !== 'G UNIT') {
+          deck.main += diff;
+        }
+        if (card.type === 'TRIGGER UNIT') {
+          deck.trigger += diff;
+        }
+      }
+
+      // ตั้งสีเนชั่น
+      if (delta > 0 && !deck.nation && card.nation && card.nation !== "ไม่มี") {
+        deck.nation = card.nation;
+      }
+
+      // เคลียร์สีถ้าไม่มีใบเหลือ
+      const totalAll = Object.values(deck.cards).reduce((sum, e) => sum + (e.ride || 0) + (e.main || 0), 0);
+      if (totalAll === 0) {
+        deck.nation = null;
+      }
+
+      // อัปเดตตัวเลขใน Modal
+      if (card.isRideLine && (card.grade === 0 || card.grade === 1 || card.grade === 2 || card.grade === 3)) {
+        document.getElementById('modal-qty-ride').textContent = entry.ride || 0;
+        document.getElementById('modal-qty-main2').textContent = entry.main || 0;
+      } else {
+        document.getElementById('modal-qty-main').textContent = entry.main || 0;
+      }
+
+      updateDeckStatus();
+      renderCardGrid();
+    }
+
+    function updateDeckStatus() {
+      document.getElementById('count-main').textContent = deck.main;
+      document.getElementById('count-trigger').textContent = deck.trigger;
+      document.getElementById('count-ride').textContent = deck.ride;
+
+      document.getElementById('status-main').classList.toggle('full', deck.main === 46);
+      document.getElementById('status-trigger').classList.toggle('full', deck.trigger === 16);
+      document.getElementById('status-ride').classList.toggle('full', deck.ride === 4);
+
+      const nationEl = document.getElementById('nation-name');
+      // ลบ class สีเก่าทั้งหมด
+      nationEl.classList.remove('pink', 'gray', 'green', 'blue', 'red', 'yellow', 'purple', 'none');
+
+      if (deck.nation) {
+        nationEl.textContent = deck.nation;
+
+        // กำหนด class ตามสี
+        if (deck.nation === 'ชมพู') {
+          nationEl.classList.add('pink');
+        } else if (deck.nation === 'เทา') {
+          nationEl.classList.add('gray');
+        } else if (deck.nation === 'เขียว' || deck.nation === 'เขียวเข้ม') {
+          nationEl.classList.add('green');
+        } else if (deck.nation === 'ฟ้า' || deck.nation === 'น้ำเงิน') {
+          nationEl.classList.add('blue');
+        } else if (deck.nation === 'แดง') {
+          nationEl.classList.add('red');
+        } else if (deck.nation === 'เหลือง') {
+          nationEl.classList.add('yellow');
+        } else if (deck.nation === 'ม่วง') {
+          nationEl.classList.add('purple');
+        } else {
+          nationEl.classList.add('pink'); // default
+        }
+      } else {
+        nationEl.textContent = '-ยังไม่มี';
+        nationEl.classList.add('none');
+      }
+    }
+
+    function goToPage(pageId) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById(pageId).classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      if (pageId === 'page-deck') {
+        updateDeckStatus();
+        renderSubTabs();
+        renderCardGrid();
+      }
+    }
+
+    document.getElementById('card-modal').addEventListener('click', function(e) {
+      if (e.target === this) closeModal();
+    });
+
+    // เริ่มต้น
+    updateDeckStatus();
+    renderSubTabs();
+  </script>
+</body>
+</html>
